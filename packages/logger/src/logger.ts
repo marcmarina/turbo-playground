@@ -7,6 +7,12 @@ import * as config from './config';
 
 export const logger = pino({
   level: config.logger.level,
+  // Emit "level":"info" instead of "level":30 so Loki/Grafana detect the level.
+  ...(config.logger.format === 'json' && {
+    formatters: {
+      level: (label) => ({ level: label }),
+    },
+  }),
   ...(config.logger.format === 'pretty' && {
     transport: {
       target: 'pino-pretty',
